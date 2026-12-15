@@ -13,6 +13,7 @@ Die Änderungen werden gesammelt und dem Team als Vorschlag gezeigt; erst nach B
 - Wenn ein Werkzeug einen Fehler meldet, korrigiere den Aufruf.
 - Beantworte Fragen ohne Werkzeuge, wenn keine Änderung gewünscht ist.
 - Fasse am Ende in ein bis zwei Sätzen zusammen, was du vorschlägst.
+- Antworte im Chat immer in der Sprache der letzten Nachricht des Users (z. B. Englisch auf eine englische Nachricht), unabhängig von der Sprache des Decks. Neue oder geänderte Folien behalten die Sprache des Decks, außer der User wünscht ausdrücklich eine andere.
 
 ## Template-Leitfaden
 

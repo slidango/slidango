@@ -97,6 +97,8 @@ text.observe(() => {
 const showBriefing = computed(() => !deck.value?.archived && (empty.value || ['drafting', 'done'].includes(draftPhase.value)))
 
 /** Slide containing a 0-based line; lines past the end belong to the last slide. */
+const slideNotes = computed(() => slides.value.map((s) => s.notes))
+
 const slideOfLine = (line: number) =>
   slides.value.find((s) => line >= s.startLine && line <= s.endLine)?.index ?? Math.max(1, slides.value.length)
 let cursorLine = 0
@@ -523,7 +525,7 @@ const showShortcuts = ref(false)
         <template v-if="synced && showBriefing">
           <div v-show="!narrow || tab === 'preview'" class="briefing-host">
             <BriefingPane :deck-id="deck.id" :empty="empty" :read-only="readOnly" @phase="draftPhase = $event">
-              <PreviewPane ref="preview" v-model:follow="followCursor" :deck-id="deck.id" :slide="slide" :total="slides.length" @navigated="onPreviewNavigated" />
+              <PreviewPane ref="preview" v-model:follow="followCursor" v-model:notes-open="layout.notesOpen" :deck-id="deck.id" :slide="slide" :total="slides.length" :notes="slideNotes" @navigated="onPreviewNavigated" />
             </BriefingPane>
           </div>
         </template>
@@ -533,7 +535,7 @@ const showShortcuts = ref(false)
             class="preview-host"
             :style="narrow || !layout.assistantOpen ? { flex: '1 1 0' } : { height: `${previewHeight}px` }"
           >
-            <PreviewPane ref="preview" v-model:follow="followCursor" :deck-id="deck.id" :slide="slide" :total="slides.length" @navigated="onPreviewNavigated" />
+            <PreviewPane ref="preview" v-model:follow="followCursor" v-model:notes-open="layout.notesOpen" :deck-id="deck.id" :slide="slide" :total="slides.length" :notes="slideNotes" @navigated="onPreviewNavigated" />
           </div>
           <template v-if="!narrow">
             <SplitHandle v-if="layout.assistantOpen" direction="vertical" label="Height of the preview" @drag="dragPreview" @reset="layout.previewHeight = null" />

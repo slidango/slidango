@@ -95,6 +95,20 @@ test('preview follows the cursor without reloading and drives the editor back', 
   await expect(page.getByTestId('preview-position')).toHaveText('2 / 3')
   await expect(page.locator('.statusbar')).toContainText('Slide 2 of 3')
 
+  // A click on a page bar moves the editor too, not only the arrows.
+  await page.getByRole('button', { name: 'Slide 3', exact: true }).click()
+  await expect(page.getByTestId('preview-position')).toHaveText('3 / 3')
+  await expect(page.locator('.statusbar')).toContainText('Slide 3 of 3')
+
+  // Speaker notes of the current slide, live from the editor text.
+  await page.getByRole('button', { name: 'Notes' }).click()
+  await expect(page.getByTestId('preview-notes')).toContainText('No notes')
+  await page.locator('.cm-content').click()
+  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.type('\n<!-- Zum Schluss danken -->\n')
+  await expect(page.getByTestId('preview-notes')).toContainText('Zum Schluss danken')
+  await page.getByRole('button', { name: 'Notes' }).click()
+
   // Reorder in the slide list; Ctrl+Z undoes it like typing.
   const list = page.getByTestId('slide-list')
   await list.getByRole('button', { name: /Dritte/ }).dragTo(list.getByRole('button', { name: /Live getippt/ }))

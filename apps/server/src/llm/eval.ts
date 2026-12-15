@@ -104,6 +104,12 @@ try {
 
   const question = await stream(`/api/decks/${deck.id}/llm/chat`, { message: 'Wie viele Folien hat das Deck? Bitte nichts ändern.' })
   check('Frage ohne Änderungswunsch erzeugt keinen Vorschlag', !question.some((e) => e.type === 'proposal') && !errorOf(question), errorOf(question) ?? '')
+
+  // English message to a German deck: the answer follows the message, the slides stay German.
+  const english = await stream(`/api/decks/${deck.id}/llm/chat`, { message: 'How many slides does this deck have? Please do not change anything.' })
+  const englishText = english.filter((e) => e.type === 'text').map((e) => (e as { delta: string }).delta).join('')
+  const looksEnglish = /\b(the|deck|slides?|has)\b/i.test(englishText) && !/\b(die|das|Folien|hat)\b/.test(englishText)
+  check('Englische Frage wird englisch beantwortet', looksEnglish && !errorOf(english), errorOf(english) ?? englishText.slice(0, 120))
 } finally {
   await server.app.close()
   await close()

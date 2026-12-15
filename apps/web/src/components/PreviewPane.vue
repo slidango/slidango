@@ -1,12 +1,20 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Preview } from '@slidango/shared'
 import { api } from '../api'
 import { theme } from '../composables/theme'
 import MenuButton from './MenuButton.vue'
 
-const props = defineProps<{ deckId: string; slide: number; total: number }>()
+const props = defineProps<{
+  deckId: string
+  slide: number
+  total: number
+  /** Speaker notes per slide number (index 0 = slide 1), live from the editor text. */
+  notes?: (string | undefined)[]
+}>()
 const follow = defineModel<boolean>('follow', { default: true })
+const notesOpen = defineModel<boolean>('notesOpen', { default: false })
+const currentNotes = computed(() => props.notes?.[current.value - 1] ?? '')
 /** The viewer navigated inside the preview (arrows, clicks): the editor can follow. */
 const emit = defineEmits<{ navigated: [no: number] }>()
 
@@ -67,6 +75,12 @@ function goTo(no: number) {
   if (no === current.value) return
   requested = no
   post({ type: 'navigate', no })
+}
+
+/** A click on a page bar: jump, and let the editor follow like with the arrows. */
+function pick(no: number) {
+  goTo(no)
+  emit('navigated', no)
 }
 
 function step(operation: 'next' | 'prev') {
@@ -139,7 +153,7 @@ defineExpose({ restart: start, step })
               :title="`Slide ${n}`"
               :aria-label="`Slide ${n}`"
               :aria-current="n === current ? 'page' : undefined"
-              @click="goTo(n)"
+              @click="pick(n)"
             />
           </span>
           <span class="position" data-testid="preview-position">{{ current }} / {{ total }}</span>
@@ -157,6 +171,12 @@ defineExpose({ restart: start, step })
       <p v-else class="message starting">Starting preview …</p>
     </div>
 
+    <section v-if="notesOpen" class="notes" data-testid="preview-notes" aria-label="Speaker notes">
+      <span class="eyebrow">Notes · slide {{ current }}</span>
+      <p v-if="currentNotes" class="text">{{ currentNotes }}</p>
+      <p v-else class="empty">No notes. Add them as an HTML comment at the end of the slide: <code>&lt;!-- … --&gt;</code></p>
+    </section>
+
     <div class="controls" role="toolbar" aria-label="Preview">
       <button class="ghost icon" title="Previous slide (Ctrl+Alt+←)" aria-label="Previous slide" :disabled="!nav.hasPrev" @click="step('prev')">‹</button>
       <button class="ghost icon" title="Next slide (Ctrl+Alt+→)" aria-label="Next slide" :disabled="!nav.hasNext" @click="step('next')">›</button>
@@ -164,6 +184,15 @@ defineExpose({ restart: start, step })
         <input v-model="follow" type="checkbox" /> Follow cursor
       </label>
       <span class="spacer" />
+      <button
+        class="ghost"
+        :class="{ active: notesOpen }"
+        :aria-pressed="notesOpen"
+        title="Show the speaker notes of the current slide"
+        @click="notesOpen = !notesOpen"
+      >
+        Notes
+      </button>
       <button class="ghost" :disabled="!preview?.url" title="Present in a new tab" @click="open(`/${current}`)">Present</button>
       <button class="ghost icon" :disabled="!src" title="Fullscreen" aria-label="Fullscreen" @click="fullscreen">⤢</button>
       <MenuButton label="⋯" title="More preview actions">
@@ -217,5 +246,10 @@ pre { font-size: 12px; white-space: pre-wrap; background: var(--code-bg); color:
 .position { font: 400 12px/1.3 var(--font-mono); color: var(--ink-subtle); white-space: nowrap; }
 .follow { display: flex; align-items: center; gap: 0.3rem; font-size: 0.8rem; color: var(--muted); margin-left: 0.5rem; }
 .spacer { flex: 1; }
+.notes { flex: 0 0 auto; max-height: 30%; overflow: auto; padding: 0.5rem 0.75rem; border-top: 1px solid var(--border); background: var(--surface); }
+.notes .eyebrow { display: block; margin-bottom: 0.25rem; }
+.notes .text { margin: 0; white-space: pre-wrap; font-size: 0.85rem; line-height: 1.45; }
+.notes .empty { margin: 0; font-size: 0.8rem; color: var(--muted); }
+.controls button.active { color: var(--tango); }
 .controls button { font-size: 0.85rem; }
 </style>

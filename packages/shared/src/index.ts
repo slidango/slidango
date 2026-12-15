@@ -123,7 +123,8 @@ export const briefingFieldsSchema = z.object({
   topic: z.string().trim().max(2000).default(''),
   goal: z.string().trim().max(2000).default(''),
   audience: z.string().trim().max(1000).default(''),
-  language: z.string().trim().max(100).default('Deutsch'),
+  /** Empty: automatic, the assistant picks the language of the briefing. */
+  language: z.string().trim().max(100).default(''),
   tone: z.string().trim().max(200).default(''),
   /** Either minutes or a slide count. */
   durationMinutes: z.number().int().min(1).max(240).nullable().default(null),

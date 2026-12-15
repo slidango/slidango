@@ -10,9 +10,11 @@ export interface EditorLayout {
   editorOpen: boolean
   assistantOpen: boolean
   slidesWidth: number
+  /** Speaker notes of the current slide shown under the preview. */
+  notesOpen: boolean
 }
 
-const DEFAULTS: EditorLayout = { rightShare: 0.42, previewHeight: null, slidesOpen: true, editorOpen: true, assistantOpen: true, slidesWidth: 180 }
+const DEFAULTS: EditorLayout = { rightShare: 0.42, previewHeight: null, slidesOpen: true, editorOpen: true, assistantOpen: true, slidesWidth: 180, notesOpen: false }
 
 const KEY = 'slidango:layout'
 const LEGACY_KEY = 'slidev-collab:layout' // before the rename to Slidango

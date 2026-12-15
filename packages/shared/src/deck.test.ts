@@ -67,6 +67,13 @@ describe('parseDeck', () => {
     expect(slides[0]!.hash).toBe(slides[1]!.hash)
     expect(hashSlide('# A')).toBe(slides[0]!.hash)
   })
+
+  it('reads speaker notes like Slidev', () => {
+    const md = '# One\n\n<!-- Say hello\n\n- **first** -->\n\n---\n\n# Two\n'
+    const [one, two] = parseDeck(md)
+    expect(one!.notes).toBe('Say hello\n\n- **first**')
+    expect(two!.notes).toBeUndefined()
+  })
 })
 
 describe('isDeckEmpty', () => {

@@ -237,7 +237,7 @@ describe('briefing, outline and first draft', () => {
       headers: alice,
       payload: { topic: 'Kaffee', goal: 'Mehr Kaffee', audience: 'Team', slideCount: 3 },
     })
-    expect(saved.json()).toMatchObject({ fields: { topic: 'Kaffee', language: 'Deutsch', slideCount: 3 }, files: [] })
+    expect(saved.json()).toMatchObject({ fields: { topic: 'Kaffee', language: '', slideCount: 3 }, files: [] })
 
     const form = new FormData()
     form.append('file', new Blob([minimalPdf('Bohnen aus Wien') as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), 'notizen.pdf')

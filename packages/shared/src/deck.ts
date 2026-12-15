@@ -14,6 +14,8 @@ export interface DeckSlide {
   title?: string
   layout?: string
   hidden: boolean
+  /** Speaker notes: the trailing HTML comment(s), as Slidev reads them. */
+  notes?: string
 }
 
 export type SlideOp =
@@ -88,6 +90,7 @@ export function parseDeck(markdown: string): DeckSlide[] {
       title: plainTitle(slide.title ?? /^#{1,6}\s+(.+)$/m.exec(slide.content)?.[1]),
       layout: typeof frontmatter.layout === 'string' ? frontmatter.layout : undefined,
       hidden: Boolean(frontmatter.hide || frontmatter.disabled),
+      notes: slide.note?.trim() || undefined,
     }
   })
 }

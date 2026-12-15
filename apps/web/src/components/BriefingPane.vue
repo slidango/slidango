@@ -156,7 +156,7 @@ defineExpose({ phase })
       <label>Goal *<input v-model="fields.goal" required placeholder="What should the audience know or do afterwards?" :disabled="readOnly" /></label>
       <div class="row">
         <label>Audience<input v-model="fields.audience" :disabled="readOnly" /></label>
-        <label>Language<input v-model="fields.language" :disabled="readOnly" /></label>
+        <label>Language<input v-model="fields.language" placeholder="Automatic" :disabled="readOnly" /></label>
         <label>Tone<input v-model="fields.tone" placeholder="e.g. matter-of-fact" :disabled="readOnly" /></label>
       </div>
       <div class="row size">

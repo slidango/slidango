@@ -21,4 +21,10 @@ Du arbeitest an einer Präsentation im Slidev-Markdown-Format.
 
 - Eine Kernaussage pro Folie, knapper Titel als `#`-Überschrift.
 - Höchstens fünf kurze Stichpunkte; keine Fließtextblöcke.
-- Sprache und Tonalität aus dem Briefing.
+- Tonalität aus dem Briefing.
+
+## Sprache
+
+Diese Anweisungen sind auf Deutsch, das legt aber keine Sprache fest.
+
+- Folieninhalt und Sprechernotizen: in der Sprache, die das Briefing angibt. Gibt es keine, in der Sprache des bestehenden Decks; bei einem leeren Deck in der Sprache des Briefing-Texts.

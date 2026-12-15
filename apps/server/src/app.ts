@@ -584,7 +584,18 @@ export async function buildApp(config: Config, db: Db) {
   })
 
   registerLlmRoutes(app, { db, agent, llm, decks, collab, versions, users, loadDeck })
-  registerMcpRoutes(app, { agent, decks, collab, versions, previewHosts, createDeck, themes, switchTemplate, missingLayouts })
+  registerMcpRoutes(app, {
+    agent,
+    decks,
+    collab,
+    versions,
+    previewHosts,
+    createDeck,
+    themes,
+    switchTemplate,
+    missingLayouts,
+    publicUrl: config.publicUrl,
+  })
 
   app.get('/collab', { websocket: true }, (socket, req) => {
     const request = new Request(`http://${req.headers.host ?? 'localhost'}${req.url}`, {

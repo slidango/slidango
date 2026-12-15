@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
+import pkg from '../package.json' with { type: 'json' }
 import type { CreateDeck, Deck, SlideOp, Theme, User } from '@slidango/shared'
 import { type AuthContext, can } from './auth'
 import type { Collab } from './collab'
@@ -22,6 +23,8 @@ interface Deps {
   themes: Themes
   switchTemplate: (deck: { id: string; themeId: string | null }, theme: Theme, user: User) => Promise<Deck | null>
   missingLayouts: (deckId: string, theme: { id: string; name: string }) => Promise<{ slide: number; layout: string }[]>
+  /** Base URL of this Slidango, for the website and icon clients show next to the server's name. */
+  publicUrl: string
 }
 
 /** How long an MCP client stays visible in a deck after its last call. */
@@ -57,6 +60,16 @@ Only use layouts from get_template_guide. Write exactly one slide per content st
 
 /** The MCP endpoint: stateless Streamable HTTP, authenticated per request by an API token. */
 export function registerMcpRoutes(app: FastifyInstance, deps: Deps) {
+  const origin = new URL(deps.publicUrl).origin
+  // Clients show `title` (falling back to `name`) as the server's display name.
+  const serverInfo = {
+    name: 'slidango',
+    title: 'Slidango',
+    version: pkg.version,
+    description: 'Collaborative editor for Slidev decks: read decks and suggest slide changes.',
+    websiteUrl: origin,
+    icons: [{ src: `${origin}/favicon.svg`, mimeType: 'image/svg+xml', sizes: ['any'] }],
+  }
   const presenceTimers = new Map<string, NodeJS.Timeout>()
 
   function showPresence(deckId: string, ctx: AuthContext) {
@@ -75,7 +88,7 @@ export function registerMcpRoutes(app: FastifyInstance, deps: Deps) {
   }
 
   function buildServer(ctx: AuthContext) {
-    const server = new McpServer({ name: 'slidango', version: '1.0.0' }, { instructions: INSTRUCTIONS })
+    const server = new McpServer(serverInfo, { instructions: INSTRUCTIONS })
     const text = (value: unknown) => ({
       content: [{ type: 'text' as const, text: typeof value === 'string' ? value : JSON.stringify(value, null, 2) }],
     })

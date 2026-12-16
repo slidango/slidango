@@ -118,7 +118,9 @@ test('preview follows the cursor without reloading and drives the editor back', 
   await expect(list.locator('.slide .title')).toHaveText(['Preview Deck', 'Live getippt', 'Dritte'])
 
   // A pasted screenshot is uploaded and shows up in the preview.
+  // On its own line: right after the notes comment it would be part of an HTML block.
   await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.press('Enter')
   await page.locator('.cm-content').evaluate((el) => {
     // 1×1 PNG
     const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='), (c) => c.charCodeAt(0))

@@ -180,6 +180,9 @@ describe('API tokens and MCP', () => {
     }
 
     const client = await connect(writeToken)
+    // Clients show the title as the server's name.
+    expect(client.getServerVersion()).toMatchObject({ name: 'slidango', title: 'Slidango', version: expect.any(String) })
+    expect(client.getServerVersion()?.icons?.[0]?.src).toMatch(/\/favicon\.svg$/)
     const tools = (await client.listTools()).tools.map((t) => t.name)
     expect(tools).toEqual(
       expect.arrayContaining(['list_decks', 'read_deck', 'get_template_guide', 'propose_changes', 'save_version', 'create_deck']),
